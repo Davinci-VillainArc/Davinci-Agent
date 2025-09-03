@@ -1,0 +1,92 @@
+# Recall Trading Agent
+
+Baseline agent for Recall competitions. Includes modular architecture with strategies, risk management, and generic `BrokerAPI` wrapper for Recall competition endpoints.
+
+## Structure
+```
+recall-trading-agent/
+├── src/
+│   ├── __init__.py
+│   ├── agent.py         # main agent and broker API
+│   ├── strategies.py    # Momentum, Mean Reversion
+│   ├── indicators.py    # SMA, RSI, Bollinger, ATR
+│   └── backtest.py      # simple backtester
+├── requirements.txt
+├── README.md
+└── main.py              # entrypoint example
+```
+
+## Setup
+```bash
+git clone <your-repo-url>
+cd recall-trading-agent
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+## requirements.txt
+```
+pandas
+numpy
+requests
+```
+
+## README.md
+```markdown
+# Recall Trading Agent
+
+Trading agent framework for Recall competitions.
+
+### Features
+- Generic BrokerAPI wrapper for Recall competition endpoints
+- Momentum SMA crossover strategy
+- Mean Reversion with RSI + Bollinger
+- Risk management with volatility targeting and stop loss
+- Backtesting module
+
+### Usage
+1. Export your API key:
+   ```bash
+   export RECALL_API_KEY=your_api_token
+   ```
+2. Set your competition ID in `Config`.
+3. Run backtest:
+   ```bash
+   python main.py --backtest
+   ```
+4. Run live loop:
+   ```bash
+   python main.py --live
+   ```
+
+### Notes
+- Requires Python 3.10+
+- Use at your own risk in competition settings.
+```
+
+## main.py (example)
+```python
+from src.agent import Config, BrokerAPI, RecallAgent, RiskManager
+from src.strategies import MomentumSMA
+import time
+
+if __name__ == "__main__":
+    cfg = Config(competition_id="your_competition_id")
+    broker = BrokerAPI(cfg)
+    strat = MomentumSMA(fast=30, slow=120)
+    risk = RiskManager(cfg)
+    agent = RecallAgent(cfg, broker, strat, risk)
+
+    while True:
+        for s in cfg.symbols:
+            try:
+                info = agent.on_bar(s)
+                if info:
+                    print(info)
+            except Exception as e:
+                print("Error:", e)
+        time.sleep(60)  # run every 1m bar
+```
+
+---
